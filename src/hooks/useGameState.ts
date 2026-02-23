@@ -11,6 +11,11 @@ const initialState: GameState = {
   lastFocusDate: null,
   tasks: [],
   activeTaskId: null,
+  creature: {
+    name: 'Sparky',
+    type: 'spark',
+    evolutionStage: 1,
+  },
 };
 
 export function useGameState() {

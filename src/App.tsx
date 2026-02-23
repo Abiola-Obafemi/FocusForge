@@ -27,6 +27,7 @@ import {
 import { useGameState } from './hooks/useGameState';
 import { Screen, FOCUS_TIME, XP_PER_SESSION, XP_PER_LEVEL, Task } from './types';
 import { soundService } from './services/soundService';
+import { Creature } from './components/Creature';
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
@@ -66,6 +67,7 @@ export default function App() {
               className="flex-1 flex flex-col"
             >
               <TimerScreen 
+                level={state.level}
                 activeTask={state.tasks.find(t => t.id === state.activeTaskId)}
                 onComplete={() => {
                   addXP(XP_PER_SESSION, FOCUS_TIME);
@@ -159,22 +161,33 @@ function HomeScreen({ state, onStartTimer, onViewStats, onManageTasks, onSelectT
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-4">
-        <div className="flex items-center gap-4">
-          <div className="relative w-16 h-16 flex items-center justify-center">
-            {/* Logo Composite */}
-            <div className="absolute inset-0 bg-primary/10 rounded-2xl blur-xl" />
-            <div className="relative flex items-center justify-center">
-              <Brain className="text-blue-500 absolute -translate-x-2 -translate-y-1" size={32} />
-              <Zap className="text-yellow-400 absolute z-10 fill-yellow-400 stroke-yellow-600" size={24} />
-              <Hammer className="text-orange-600 absolute translate-x-3 translate-y-1 rotate-12" size={28} />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="relative w-12 h-12 flex items-center justify-center">
+              <div className="absolute inset-0 bg-primary/10 rounded-xl blur-lg" />
+              <Brain className="text-primary relative" size={32} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-display font-black tracking-tight text-dark leading-none">FocusForge</h1>
+              <p className="text-[10px] text-slate-500 font-bold mt-1 uppercase tracking-wider">Level Up Your Mind</p>
             </div>
           </div>
-          <div>
-            <h1 className="text-3xl font-display font-black tracking-tight text-dark leading-none">FocusForge</h1>
-            <p className="text-xs text-slate-500 font-bold mt-1 uppercase tracking-wider">Build Focus. Level Up Your Mind.</p>
+          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-full border border-slate-100 shadow-sm">
+            <Flame className="text-orange-500" size={16} />
+            <span className="text-sm font-bold text-dark">{state.streak}</span>
           </div>
         </div>
       </header>
+
+      {/* Creature Display */}
+      <div className="flex flex-col items-center justify-center py-4 relative">
+        <div className="absolute inset-0 bg-radial-gradient from-primary/5 to-transparent rounded-full blur-3xl" />
+        <Creature level={state.level} />
+        <div className="mt-2 text-center">
+          <h2 className="text-xl font-display font-black text-dark">{state.creature.name}</h2>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Stage {state.level >= 10 ? 3 : state.level >= 5 ? 2 : 1} {state.creature.type}</p>
+        </div>
+      </div>
 
       {/* User Status Card */}
       <div className="glass rounded-3xl p-6 flex flex-col gap-4">
@@ -267,7 +280,7 @@ function HomeScreen({ state, onStartTimer, onViewStats, onManageTasks, onSelectT
   );
 }
 
-function TimerScreen({ activeTask, onComplete, onCancel }: { activeTask?: Task; onComplete: () => void; onCancel: () => void }) {
+function TimerScreen({ level, activeTask, onComplete, onCancel }: { level: number; activeTask?: Task; onComplete: () => void; onCancel: () => void }) {
   const [timeLeft, setTimeLeft] = useState(FOCUS_TIME);
   const [isActive, setIsActive] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
@@ -345,7 +358,7 @@ function TimerScreen({ activeTask, onComplete, onCancel }: { activeTask?: Task; 
   }
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-between py-12">
+    <div className="flex-1 flex flex-col items-center justify-between py-8">
       <div className="flex flex-col items-center gap-2">
         <h2 className="text-xl font-display font-bold text-slate-400 uppercase tracking-widest">Focus Session</h2>
         <div className="px-4 py-1 bg-primary/10 text-primary rounded-full text-xs font-bold">25 Minutes</div>
@@ -354,34 +367,37 @@ function TimerScreen({ activeTask, onComplete, onCancel }: { activeTask?: Task; 
         )}
       </div>
 
-      <div className="relative w-72 h-72 flex items-center justify-center">
-        {/* Progress Ring */}
-        <svg className="absolute inset-0 w-full h-full -rotate-90">
-          <circle
-            cx="144"
-            cy="144"
-            r="130"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="12"
-            className="text-slate-100"
-          />
-          <motion.circle
-            cx="144"
-            cy="144"
-            r="130"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="12"
-            strokeDasharray="816.8"
-            animate={{ strokeDashoffset: 816.8 - (816.8 * progress) / 100 }}
-            className="text-primary"
-            strokeLinecap="round"
-          />
-        </svg>
+      <div className="relative flex flex-col items-center">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80">
+          {/* Progress Ring */}
+          <svg className="w-full h-full -rotate-90">
+            <circle
+              cx="160"
+              cy="160"
+              r="145"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="8"
+              className="text-slate-100"
+            />
+            <motion.circle
+              cx="160"
+              cy="160"
+              r="145"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="8"
+              strokeDasharray="911"
+              animate={{ strokeDashoffset: 911 - (911 * progress) / 100 }}
+              className="text-primary"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
         
-        <div className="flex flex-col items-center">
-          <span className="text-7xl font-display font-black text-dark tabular-nums">
+        <div className="relative z-10 flex flex-col items-center gap-4">
+          <Creature level={level} isFocusing={isActive} />
+          <span className="text-6xl font-display font-black text-dark tabular-nums">
             {formatTime(timeLeft)}
           </span>
         </div>

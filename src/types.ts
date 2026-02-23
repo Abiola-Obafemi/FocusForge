@@ -7,6 +7,12 @@ export interface Task {
   totalFocusTime: number; // in seconds
 }
 
+export interface Creature {
+  name: string;
+  type: 'ember' | 'spark' | 'flame'; // Different types of creatures
+  evolutionStage: number;
+}
+
 export interface GameState {
   xp: number;
   level: number;
@@ -15,6 +21,7 @@ export interface GameState {
   lastFocusDate: string | null; // ISO string
   tasks: Task[];
   activeTaskId: string | null;
+  creature: Creature;
 }
 
 export const XP_PER_LEVEL = 100;

@@ -1,5 +1,5 @@
 {
-  "name": "FocusForge",
-  "description": "Gamify your focus with this Pomodoro timer. Earn XP, level up, and build your focus streak.",
+  "name": "FocusForge Companion",
+  "description": "A gamified focus companion where you hatch and evolve a creature by completing focus sessions. Stay focused to keep your creature energized!",
   "requestFramePermissions": []
 }
