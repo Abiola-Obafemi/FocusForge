@@ -22,7 +22,13 @@ import {
   Trash2,
   CheckCircle2,
   Brain,
-  Hammer
+  Hammer,
+  Settings as SettingsIcon,
+  ExternalLink,
+  Volume2,
+  VolumeX,
+  Smartphone,
+  Palette
 } from 'lucide-react';
 import { useGameState } from './hooks/useGameState';
 import { Screen, FOCUS_TIME, XP_PER_SESSION, XP_PER_LEVEL, Task } from './types';
@@ -31,7 +37,11 @@ import { Creature } from './components/Creature';
 
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('home');
-  const { state, addXP, addTask, deleteTask, setActiveTask } = useGameState();
+  const { state, addXP, addTask, deleteTask, setActiveTask, updateCreatureName, updateSettings } = useGameState();
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--primary-color', state.settings.themeColor);
+  }, [state.settings.themeColor]);
 
   return (
     <div className="min-h-screen max-w-md mx-auto bg-slate-50 flex flex-col relative overflow-hidden">
@@ -68,6 +78,7 @@ export default function App() {
             >
               <TimerScreen 
                 level={state.level}
+                themeColor={state.settings.themeColor}
                 activeTask={state.tasks.find(t => t.id === state.activeTaskId)}
                 onComplete={() => {
                   addXP(XP_PER_SESSION, FOCUS_TIME);
@@ -111,6 +122,22 @@ export default function App() {
               />
             </motion.div>
           )}
+          {currentScreen === 'settings' && (
+            <motion.div
+              key="settings"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -20 }}
+              className="flex-1 flex flex-col"
+            >
+              <SettingsScreen 
+                state={state}
+                onBack={() => setCurrentScreen('home')}
+                onUpdateCreatureName={updateCreatureName}
+                onUpdateSettings={updateSettings}
+              />
+            </motion.div>
+          )}
         </AnimatePresence>
       </main>
 
@@ -134,6 +161,12 @@ export default function App() {
             onClick={() => setCurrentScreen('stats')}
             icon={<BarChart3 size={24} />}
             label="Stats"
+          />
+          <NavButton 
+            active={currentScreen === 'settings'} 
+            onClick={() => setCurrentScreen('settings')}
+            icon={<SettingsIcon size={24} />}
+            label="Settings"
           />
         </nav>
       )}
@@ -182,7 +215,7 @@ function HomeScreen({ state, onStartTimer, onViewStats, onManageTasks, onSelectT
       {/* Creature Display */}
       <div className="flex flex-col items-center justify-center py-4 relative">
         <div className="absolute inset-0 bg-radial-gradient from-primary/5 to-transparent rounded-full blur-3xl" />
-        <Creature level={state.level} />
+        <Creature level={state.level} color={state.settings.themeColor} />
         <div className="mt-2 text-center">
           <h2 className="text-xl font-display font-black text-dark">{state.creature.name}</h2>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Stage {state.level >= 10 ? 3 : state.level >= 5 ? 2 : 1} {state.creature.type}</p>
@@ -280,7 +313,7 @@ function HomeScreen({ state, onStartTimer, onViewStats, onManageTasks, onSelectT
   );
 }
 
-function TimerScreen({ level, activeTask, onComplete, onCancel }: { level: number; activeTask?: Task; onComplete: () => void; onCancel: () => void }) {
+function TimerScreen({ level, themeColor, activeTask, onComplete, onCancel }: { level: number; themeColor: string; activeTask?: Task; onComplete: () => void; onCancel: () => void }) {
   const [timeLeft, setTimeLeft] = useState(FOCUS_TIME);
   const [isActive, setIsActive] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
@@ -396,7 +429,7 @@ function TimerScreen({ level, activeTask, onComplete, onCancel }: { level: numbe
         </div>
         
         <div className="relative z-10 flex flex-col items-center gap-4">
-          <Creature level={level} isFocusing={isActive} />
+          <Creature level={level} isFocusing={isActive} color={themeColor} />
           <span className="text-6xl font-display font-black text-dark tabular-nums">
             {formatTime(timeLeft)}
           </span>
@@ -587,6 +620,125 @@ function StatCard({ icon, label, value, subValue }: { icon: React.ReactNode; lab
         <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{label}</span>
         <span className="text-2xl font-display font-black text-dark leading-tight">{value}</span>
         <span className="text-xs text-slate-400 font-medium">{subValue}</span>
+      </div>
+    </div>
+  );
+}
+
+function SettingsScreen({ state, onBack, onUpdateCreatureName, onUpdateSettings }: { state: any; onBack: () => void; onUpdateCreatureName: (name: string) => void; onUpdateSettings: (settings: any) => void }) {
+  const [name, setName] = useState(state.creature.name);
+
+  const handleNameSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (name.trim()) {
+      onUpdateCreatureName(name.trim());
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-8">
+      <header className="flex items-center gap-4">
+        <button onClick={onBack} className="p-2 bg-white rounded-xl border border-slate-100 text-slate-600">
+          <ChevronLeft size={24} />
+        </button>
+        <h1 className="text-2xl font-display font-extrabold text-dark">Settings</h1>
+      </header>
+
+      <div className="flex flex-col gap-6">
+        {/* Creature Customization */}
+        <section className="glass rounded-3xl p-6 flex flex-col gap-4">
+          <h3 className="text-sm font-bold text-dark uppercase tracking-wider flex items-center gap-2">
+            <Brain size={18} className="text-primary" />
+            Creature Customization
+          </h3>
+          <form onSubmit={handleNameSubmit} className="flex gap-2">
+            <input 
+              type="text" 
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Creature Name"
+              className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-primary font-medium text-sm"
+            />
+            <button type="submit" className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold uppercase tracking-wider">
+              Save
+            </button>
+          </form>
+        </section>
+
+        {/* App Settings */}
+        <section className="glass rounded-3xl p-6 flex flex-col gap-4">
+          <h3 className="text-sm font-bold text-dark uppercase tracking-wider flex items-center gap-2">
+            <SettingsIcon size={18} className="text-primary" />
+            App Preferences
+          </h3>
+          
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {state.settings.soundEnabled ? <Volume2 size={20} className="text-slate-400" /> : <VolumeX size={20} className="text-slate-400" />}
+                <span className="text-sm font-bold text-slate-600">Sound Effects</span>
+              </div>
+              <button 
+                onClick={() => onUpdateSettings({ soundEnabled: !state.settings.soundEnabled })}
+                className={`w-12 h-6 rounded-full transition-colors relative ${state.settings.soundEnabled ? 'bg-primary' : 'bg-slate-200'}`}
+              >
+                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${state.settings.soundEnabled ? 'right-1' : 'left-1'}`} />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Smartphone size={20} className="text-slate-400" />
+                <span className="text-sm font-bold text-slate-600">Vibration</span>
+              </div>
+              <button 
+                onClick={() => onUpdateSettings({ vibrationEnabled: !state.settings.vibrationEnabled })}
+                className={`w-12 h-6 rounded-full transition-colors relative ${state.settings.vibrationEnabled ? 'bg-primary' : 'bg-slate-200'}`}
+              >
+                <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${state.settings.vibrationEnabled ? 'right-1' : 'left-1'}`} />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Palette size={20} className="text-slate-400" />
+                <span className="text-sm font-bold text-slate-600">Theme Color</span>
+              </div>
+              <div className="flex gap-2">
+                {['#3b82f6', '#ef4444', '#10b981', '#f59e0b'].map(color => (
+                  <button 
+                    key={color}
+                    onClick={() => onUpdateSettings({ themeColor: color })}
+                    className={`w-6 h-6 rounded-full border-2 ${state.settings.themeColor === color ? 'border-dark' : 'border-transparent'}`}
+                    style={{ backgroundColor: color }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Credits & Legal */}
+        <section className="flex flex-col items-center gap-6 mt-4">
+          <div className="flex flex-col items-center gap-1">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Developed By</span>
+            <span className="text-xl font-display font-black text-dark tracking-tighter">ABØ Studios</span>
+          </div>
+
+          <a 
+            href="https://abiola-obafemi.github.io/focusforge-privacypolicypage/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider hover:underline"
+          >
+            Privacy Policy
+            <ExternalLink size={14} />
+          </a>
+
+          <div className="text-[10px] text-slate-400 font-medium">
+            Version 1.0.0 • © 2026 FocusForge
+          </div>
+        </section>
       </div>
     </div>
   );

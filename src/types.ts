@@ -1,4 +1,4 @@
-export type Screen = 'home' | 'timer' | 'stats' | 'tasks';
+export type Screen = 'home' | 'timer' | 'stats' | 'tasks' | 'settings';
 
 export interface Task {
   id: string;
@@ -13,6 +13,12 @@ export interface Creature {
   evolutionStage: number;
 }
 
+export interface Settings {
+  soundEnabled: boolean;
+  vibrationEnabled: boolean;
+  themeColor: string;
+}
+
 export interface GameState {
   xp: number;
   level: number;
@@ -22,6 +28,7 @@ export interface GameState {
   tasks: Task[];
   activeTaskId: string | null;
   creature: Creature;
+  settings: Settings;
 }
 
 export const XP_PER_LEVEL = 100;

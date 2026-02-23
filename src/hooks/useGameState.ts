@@ -16,6 +16,11 @@ const initialState: GameState = {
     type: 'spark',
     evolutionStage: 1,
   },
+  settings: {
+    soundEnabled: true,
+    vibrationEnabled: true,
+    themeColor: '#3b82f6',
+  },
 };
 
 export function useGameState() {
@@ -30,6 +35,7 @@ export function useGameState() {
           ...parsed,
           tasks: parsed.tasks || [],
           activeTaskId: parsed.activeTaskId || null,
+          settings: { ...initialState.settings, ...parsed.settings },
         };
       } catch (e) {
         return initialState;
@@ -59,6 +65,20 @@ export function useGameState() {
 
   const setActiveTask = (id: string | null) => {
     setState(prev => ({ ...prev, activeTaskId: id }));
+  };
+
+  const updateCreatureName = (name: string) => {
+    setState(prev => ({
+      ...prev,
+      creature: { ...prev.creature, name }
+    }));
+  };
+
+  const updateSettings = (settings: Partial<GameState['settings']>) => {
+    setState(prev => ({
+      ...prev,
+      settings: { ...prev.settings, ...settings }
+    }));
   };
 
   const addXP = (amount: number, focusSeconds: number) => {
@@ -108,5 +128,5 @@ export function useGameState() {
     });
   };
 
-  return { state, addXP, addTask, deleteTask, setActiveTask };
+  return { state, addXP, addTask, deleteTask, setActiveTask, updateCreatureName, updateSettings };
 }
