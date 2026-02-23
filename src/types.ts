@@ -1,0 +1,22 @@
+export type Screen = 'home' | 'timer' | 'stats' | 'tasks';
+
+export interface Task {
+  id: string;
+  title: string;
+  completedSessions: number;
+  totalFocusTime: number; // in seconds
+}
+
+export interface GameState {
+  xp: number;
+  level: number;
+  streak: number;
+  coins: number;
+  lastFocusDate: string | null; // ISO string
+  tasks: Task[];
+  activeTaskId: string | null;
+}
+
+export const XP_PER_LEVEL = 100;
+export const XP_PER_SESSION = 10;
+export const FOCUS_TIME = 25 * 60; // 25 minutes in seconds
